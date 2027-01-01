@@ -4,9 +4,9 @@ title: "MDE - Microsoft Exchange Server version"
 description: |
   Finds Exchange servers and correlates them with Exchange version, release date and build name information. The first variant identifies servers by the umworkerprocess.exe process; the second uses Microsoft Defender for Endpoint software inventory data.
 
-status: "Draft"
+status: "Stable"
 
-queryType: "ThreatHunting"
+queryType: "Audit"
 
 risk: |
   Older or unsupported Exchange versions may be exposed to known exploitation techniques and require prioritization. A version match does not by itself confirm exploitation or a vulnerable configuration.
@@ -34,8 +34,8 @@ created: "2027-01-01"
 lastModified: "2027-01-01"
 ---
 
-![Status: Draft](https://img.shields.io/badge/status-draft-9ca3af.svg)
-![Type: Threat Hunting](https://img.shields.io/badge/type-threat%20hunting-f97316.svg)
+![Status: Stable](https://img.shields.io/badge/status-stable-22c55e.svg)
+![Type: Audit](https://img.shields.io/badge/type-audit-3b82f6.svg)
 ![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
 
 ---
