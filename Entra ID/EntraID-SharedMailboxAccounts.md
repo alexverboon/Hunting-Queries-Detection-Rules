@@ -125,10 +125,10 @@ This audit is relevant to Initial Access: an enabled shared mailbox account can 
 let Lookback = 30d;
 let TargetUPNs = datatable (TargetUPN:string)
 [
-    "securitytesting@avmtplab.onmicrosoft.com",
-    "sharedmailbox001@avmtplab.onmicrosoft.com",
-    "sharedmailbox002@avmtplab.onmicrosoft.com",
-    "sharedmailbox003@avmtplab.onmicrosoft.com"
+    "securitytesting@contoso.onmicrosoft.com",
+    "sharedmailbox001@contoso.onmicrosoft.com",
+    "sharedmailbox002@contoso.onmicrosoft.com",
+    "sharedmailbox003@contoso.onmicrosoft.com"
 ];
 let AccountInfo =
     IdentityAccountInfo

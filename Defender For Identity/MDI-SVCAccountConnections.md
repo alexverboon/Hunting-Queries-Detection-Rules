@@ -47,9 +47,44 @@ DESCRIPTION
 ## Defender XDR
 
 ```kql
+
+IdentityInfo
+| where TimeGenerated > ago(30d)
+| where Type == @"ServiceAccount"
+| summarize arg_max(TimeGenerated,*) by OnPremSid
+| project AccountName, AccountDisplayName, AccountUpn, OnPremObjectId
+| join kind=leftouter  (IdentityLogonEvents
+| where ActionType == @"LogonSuccess"
+| where Protocol == @"Ntlm"
+| extend TO_DEVICE = parse_json(AdditionalFields)["TO.DEVICE"]
+| mv-expand TO_DEVICE
+| project AccountName,DeviceName, TargetDeviceName, tostring( TO_DEVICE), Protocol
+| extend Destination = coalesce(TargetDeviceName, TO_DEVICE)
+| distinct DeviceName, Destination, AccountName, Protocol)
+on $left. AccountName == $right. AccountName
+| project AccountName,DeviceName, Destination, Protocol
+| where AccountName contains "svc_contoso_mailbox"
+
 ```
 
 ## Sentinel
 
 ```kql
+
+IdentityInfo
+| where TimeGenerated > ago(30d)
+| where Type == @"ServiceAccount"
+| summarize arg_max(TimeGenerated,*) by OnPremSid
+| project AccountName, AccountDisplayName, AccountUpn, OnPremObjectId, Manager
+| join kind=leftouter  (IdentityLogonEvents
+| where ActionType == @"LogonSuccess"
+| where Protocol == @"Ntlm"
+| extend TO_DEVICE = parse_json(AdditionalFields)["TO.DEVICE"]
+| mv-expand TO_DEVICE
+| project AccountName,DeviceName, TargetDeviceName, tostring( TO_DEVICE), Protocol
+| extend Destination = coalesce(TargetDeviceName, TO_DEVICE)
+| distinct DeviceName, Destination, AccountName, Protocol)
+on $left. AccountName == $right. AccountName
+| project AccountName,DeviceName, Destination, Protocol, Manager
+
 ```

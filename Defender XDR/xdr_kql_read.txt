@@ -1,0 +1,6 @@
+CloudAppEvents
+| where AuditSource == @"Defender for Cloud Apps app connector"
+| where ActionType == @"KQLQueryCompleted"
+| extend Workload = parse_json(RawEventData)["Workload"]
+| extend QueryText = parse_json(RawEventData)["QueryText"]
+| project TimeGenerated, AccountDisplayName, Workload, QueryText, RawEventData

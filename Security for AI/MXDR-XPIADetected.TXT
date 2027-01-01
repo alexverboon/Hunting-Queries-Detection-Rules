@@ -1,0 +1,150 @@
+
+
+CloudAppEvents
+| where ActionType in ("CopilotInteraction", "ConnectedAIAppInteraction")
+| where RawEventData has "XPIADetected"
+| extend EventData = parse_json(RawEventData)
+| extend
+    Workload = tostring(EventData.Workload),
+    AppIdentity = tostring(EventData.AppIdentity),
+    AgentName = tostring(EventData.AgentName),
+    AgentVersion = tostring(EventData.AgentVersion),
+    AgentId = tostring(EventData.AgentId),
+    ApplicationName = tostring(EventData.ApplicationName),
+    CopilotEventData = EventData.CopilotEventData
+| mv-apply Resource = CopilotEventData.AccessedResources on (
+    summarize
+        AccessedResourceCount = count(),
+        XPIADetectionCount = countif(tobool(Resource.XPIADetected) == true),
+        XPIADetectedResources = make_list_if(
+            Resource, tobool(Resource.XPIADetected) == true)
+)
+| extend XPIADetected = XPIADetectionCount > 0
+| extend
+    AgentIdentified = isnotempty(AgentId) or isnotempty(AgentName),
+    AppHost = tostring(CopilotEventData.AppHost),
+    ConversationId = tostring(CopilotEventData.ConversationId)
+| project-away EventData
+| order by XPIADetected desc, Timestamp desc
+
+
+
+
+
+
+
+
+
+
+CloudAppEvents
+| where Timestamp > ago(90d)
+| where ActionType in ("CopilotInteraction", "ConnectedAIAppInteraction")
+| where RawEventData has "XPIADetected"
+| extend CopilotData = RawEventData.CopilotEventData
+| extend GuardrailDetails = CopilotData.GuardrailDetails
+| mv-apply Guardrail = iff(
+    array_length(GuardrailDetails) > 0,
+    GuardrailDetails,
+    dynamic([null])) on (
+    mv-expand Finding = iff(
+        array_length(Guardrail.Findings) > 0,
+        Guardrail.Findings,
+        dynamic([null]))
+    | summarize
+        GuardianNames = make_set_if(
+            tostring(Guardrail.GuardianName), isnotnull(Guardrail)),
+        GuardianIds = make_set_if(
+            tostring(Guardrail.GuardianId), isnotnull(Guardrail)),
+        DecisionTypes = make_set_if(
+            tostring(Guardrail.DecisionType), isnotnull(Guardrail)),
+        DecisionReasons = make_set_if(
+            tostring(Guardrail.DecisionReason), isnotnull(Guardrail)),
+        TargetIds = make_set_if(
+            tostring(Guardrail.TargetId), isnotnull(Guardrail)),
+        TargetTypes = make_set_if(
+            tostring(Guardrail.TargetType), isnotnull(Guardrail)),
+        RiskCategories = make_set_if(
+            tostring(Finding.RiskCategory), isnotnull(Finding)),
+        RiskSeverities = make_set_if(
+            tostring(Finding.RiskSeverity), isnotnull(Finding)),
+        FindingDecisionTypes = make_set_if(
+            tostring(Finding.DecisionType), isnotnull(Finding)),
+        Findings = make_list_if(Finding, isnotnull(Finding)),
+        FindingCount = countif(isnotnull(Finding))
+)
+| mv-expand Resource = CopilotData.AccessedResources
+| where tobool(Resource.XPIADetected) == true
+| extend
+    UserPrincipalName = tostring(RawEventData.UserId),
+    Workload = tostring(RawEventData.Workload),
+    AppIdentity = tostring(RawEventData.AppIdentity),
+    AppHost = tostring(CopilotData.AppHost),
+    AgentName = tostring(RawEventData.AgentName),
+    AgentId = tostring(RawEventData.AgentId),
+    AgentVersion = tostring(RawEventData.AgentVersion),
+    ConversationId = tostring(CopilotData.ConversationId),
+    ThreadId = tostring(CopilotData.ThreadId),
+    ModelName = tostring(CopilotData.ModelTransparencyDetails[0].ModelName),
+    ModelProvider = tostring(CopilotData.ModelTransparencyDetails[0].ModelProviderName),
+    EvidenceId = coalesce(tostring(Resource.Id), tostring(Resource.ID)),
+    EvidenceName = tostring(Resource.Name),
+    EvidenceType = tostring(Resource.Type),
+    EvidenceUrl = tostring(Resource.SiteUrl),
+    EvidenceAction = tostring(Resource.Action),
+    SensitivityLabelId = tostring(Resource.SensitivityLabelId),
+    PolicyDetails = Resource.PolicyDetails,
+    XPIADetected = tobool(Resource.XPIADetected),
+    GuardrailCount = coalesce(array_length(GuardrailDetails), 0)
+| extend EvidenceCategory = case(
+    EvidenceType =~ "EmailMessage", "Email",
+    EvidenceUrl has "outlook.office365.com", "Email",
+    EvidenceUrl has "sharepoint.com", "SharePoint / OneDrive",
+    EvidenceType has "HyperLink", "Web URL",
+    EvidenceType =~ "CITATION", "Citation",
+    "Other")
+| extend
+    InternetMessageId = iff(
+        EvidenceCategory == "Email" and EvidenceId startswith "<",
+        EvidenceId, ""),
+    GuardrailPresent = GuardrailCount > 0
+| project
+    Timestamp,
+    ReportId,
+    AccountDisplayName,
+    AccountId,
+    UserPrincipalName,
+    Workload,
+    AppIdentity,
+    AppHost,
+    AgentName,
+    AgentId,
+    AgentVersion,
+    ModelName,
+    ModelProvider,
+    ConversationId,
+    ThreadId,
+    XPIADetected,
+    EvidenceCategory,
+    EvidenceType,
+    EvidenceName,
+    EvidenceId,
+    EvidenceUrl,
+    InternetMessageId,
+    EvidenceAction,
+    SensitivityLabelId,
+    PolicyDetails,
+    GuardrailPresent,
+    GuardrailCount,
+    GuardianNames,
+    GuardianIds,
+    DecisionTypes,
+    DecisionReasons,
+    TargetIds,
+    TargetTypes,
+    RiskCategories,
+    RiskSeverities,
+    FindingDecisionTypes,
+    FindingCount,
+    Findings,
+    GuardrailDetails
+| order by Timestamp desc
