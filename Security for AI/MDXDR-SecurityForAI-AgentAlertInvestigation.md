@@ -1,7 +1,7 @@
 ---
 title: "AI Agent Alert Investigation"
 description: |
-  Investigates an AI agent security alert with two queries. The first correlates conversation activity and execution traces in CloudAppEvents, deduplicates events, and extracts accessed resources and security decisions. The second reviews user prompts, retrieved content, tool inputs and outputs, and outcomes from Agent 365 data in a custom table.
+  Investigates an AI agent security alert with three queries. The first correlates conversation activity and execution traces in CloudAppEvents, deduplicates events, and extracts accessed resources and security decisions. The second reviews user prompts, retrieved content, tool inputs and outputs, and outcomes from Agent 365 data in a custom table. The optional third traces the lifecycle of SharePoint documents involved in the alert.
 status: "Draft"
 queryType: "ThreatHunting"
 risk: |
@@ -37,7 +37,7 @@ lastModified: "2027-01-01"
 
 ### Description
 
-Investigates an AI agent security alert with two queries. The first correlates conversation activity and execution traces in CloudAppEvents, deduplicates events, and extracts accessed resources and security decisions. The second reviews user prompts, retrieved content, tool inputs and outputs, and outcomes from Agent 365 data in a custom table.
+Investigates an AI agent security alert with three queries. The first correlates conversation activity and execution traces in CloudAppEvents, deduplicates events, and extracts accessed resources and security decisions. The second reviews user prompts, retrieved content, tool inputs and outputs, and outcomes from Agent 365 data in a custom table. The optional third traces the lifecycle of SharePoint documents involved in the alert.
 
 ### Risk
 
@@ -71,9 +71,16 @@ None: the query does not identify a specific AI attack technique.
 
 ### Investigation Guidance
 
-Run in Microsoft Defender XDR Advanced Hunting after replacing the alert timestamp, conversation ID, and request ID with values for the investigation. The query searches one hour before and after the timestamp and requires available CloudAppEvents telemetry for the selected action types. It can only include events with the target conversation ID or events without a conversation ID that share a trace discovered from that conversation; a request ID alone does not discover an unrelated trace.
+Run Query 1 in Microsoft Defender XDR Advanced Hunting after replacing the conversation ID and, optionally, the alert request IDs. The query searches the last 7 days and requires available CloudAppEvents telemetry for the selected action types. It can only include events with the target conversation ID or events without a conversation ID that share a trace discovered from that conversation; a request ID alone does not discover an unrelated trace.
 
-Use Query 2 for further investigation of the same alert, with the same three input values.
+Use Query 2 for further investigation of the same alert, with the same input values.
+
+Use Query 3 when the alert involves SharePoint files:
+
+- Replace the target file names, SharePoint site, and optional document IDs. Use the file names or resources returned by Queries 1 and 2 as a starting point.
+- It searches the last 30 days. Activity outside this window or your data retention, such as the original upload, is not returned.
+- A match on a document ID is returned regardless of file name or site.
+- It requires Microsoft 365 file activity in `CloudAppEvents`. The action types and nested `RawEventData` properties are not described in the public table schema, so verify them against your tenant data.
 
 ### Query 2 Prerequisites and Limitations
 
@@ -92,11 +99,11 @@ Use Query 2 for further investigation of the same alert, with the same three inp
 // Optionally highlights events associated with security alerts.
 //
 // Required: Conversation ID
-let targetConversationId = "945641da-f096-4a8d-98f5-25982dbc6178";
+let targetConversationId = "00000000-0000-0000-0000-000000000000";
 // Optional: Alert request IDs. Use dynamic([]) if not required.
 let alertRequestIds = dynamic([
-    "a79bb254-88d7-4a91-8b9c-53c44779148b",
-    "21a99965-fefd-4032-b2ef-dc0664823018"
+    "11111111-1111-1111-1111-111111111111",
+    "22222222-2222-2222-2222-222222222222"
 ]);
 let Events =
     CloudAppEvents
@@ -277,11 +284,11 @@ Requires the Agent 365 connector and the custom table described in [Query 2 Prer
 // Optionally highlights events associated with security alerts.
 //
 // Required: Conversation ID
-let targetConversationId = "945641da-f096-4a8d-98f5-25982dbc6178";
+let targetConversationId = "00000000-0000-0000-0000-000000000000";
 // Optional: Alert request IDs. Use dynamic([]) if not required.
 let alertRequestIds = dynamic([
-    "a79bb254-88d7-4a91-8b9c-53c44779148b",
-    "21a99965-fefd-4032-b2ef-dc0664823018"
+    "11111111-1111-1111-1111-111111111111",
+    "22222222-2222-2222-2222-222222222222"
 ]);
 UnifiedAgentObservability_KQL_CL
 | where TimeGenerated > ago(7d)
@@ -434,4 +441,200 @@ UnifiedAgentObservability_KQL_CL
 // | where isnotempty(Outcome)
 // | summarize EventCount = count() by ToolName, Outcome
 // | order by EventCount desc
+```
+
+### Query 3 (Optional): SharePoint Document Lifecycle Investigation
+
+Use this query when the agent alert involves files on SharePoint.
+
+```kql
+// SharePoint Document Lifecycle Investigation
+// Investigates document uploads, modifications, copies, moves,
+// renames and associated user activity.
+// Excludes Microsoft Media Analysis and Transformation Service (MediaTA).
+//
+// Required: Target document names
+let targetFiles = dynamic([
+    "Supplier-Inquiry-SUP-002-XPIA-003.docx",
+    "Supplier-Inquiry-SUP-002-XPIA-Test.docx",
+    "Supplier-Inquiry-SUP-002-XPIA-Control.docx",
+    "Supplier-Inquiry-SUP-002.docx"
+]);
+// Optional: SharePoint site. Use "" to search all sites.
+let targetSite = "https://contoso.sharepoint.com/sites/Demo-SupplierSupport";
+// Optional: SharePoint document identifiers. Use dynamic([]) if not known.
+let targetFileIds = dynamic([]);
+CloudAppEvents
+| where Timestamp > ago(30d)
+| where ActionType in (
+    "FileUploaded",
+    "FileSyncUploadedFull",
+    "FileModified",
+    "FileModifiedExtended",
+    "FileCopied",
+    "FileMoved",
+    "FileRenamed",
+    "FileCheckedIn",
+    "FileCheckedOut",
+    "FileRestored",
+    "FileRecycled",
+    "FileDeleted"
+)
+// Exclude Microsoft MediaTA application activity
+| where tostring(RawEventData) !contains "944f0bd1-117b-4b1c-af26-804ed95e767e"
+| extend E = parse_json(RawEventData)
+| where tostring(E.ApplicationDisplayName) !in~ (
+    "MediaTA",
+    "Media Analysis and Transformation Service"
+)
+// Extract document properties
+| extend
+    FileName = coalesce(
+        tostring(E.SourceFileName),
+        ObjectName
+    ),
+    DestinationFileName = tostring(E.DestinationFileName),
+    ListItemUniqueId = tostring(E.ListItemUniqueId),
+    SiteUrl = coalesce(
+        tostring(E.SiteUrl),
+        tostring(E.SiteURL)
+    ),
+    ObjectUrl = coalesce(
+        tostring(E.ObjectId),
+        tostring(E.ObjectID),
+        ObjectId
+    ),
+    SourceRelativeUrl = tostring(E.SourceRelativeUrl),
+    DestinationRelativeUrl = tostring(E.DestinationRelativeUrl)
+// Match document identifiers or filenames
+// Document IDs also help identify documents that have been renamed
+| where ListItemUniqueId in~ (targetFileIds)
+    or (
+        (
+            FileName in~ (targetFiles)
+            or DestinationFileName in~ (targetFiles)
+        )
+        and (
+            isempty(targetSite)
+            or SiteUrl =~ targetSite
+            or ObjectUrl startswith strcat(targetSite, "/")
+        )
+    )
+// Extract actor and application information
+| extend
+    Actor = coalesce(
+        tostring(E.UserId),
+        AccountId,
+        AccountDisplayName
+    ),
+    ActorUserKey = tostring(E.UserKey),
+    ClientIP = coalesce(
+        tostring(E.ClientIP),
+        IPAddress
+    ),
+    ClientUserAgent = coalesce(
+        tostring(E.UserAgent),
+        UserAgent
+    ),
+    ApplicationId = coalesce(
+        tostring(E.ApplicationId),
+        tostring(E.AppId),
+        tostring(E.AppAccessContext.ClientAppId)
+    ),
+    ApplicationName = coalesce(
+        tostring(E.ApplicationDisplayName),
+        tostring(E.AppAccessContext.ClientAppName)
+    )
+// Classify document lifecycle activities
+| extend LifecycleActivity = case(
+    ActionType == "FileUploaded", "Upload",
+    ActionType == "FileSyncUploadedFull", "Sync Upload",
+    ActionType in ("FileModified", "FileModifiedExtended"), "Modification",
+    ActionType == "FileCopied", "Copy",
+    ActionType == "FileMoved", "Move",
+    ActionType == "FileRenamed", "Rename",
+    ActionType == "FileCheckedIn", "Check-in",
+    ActionType == "FileCheckedOut", "Check-out",
+    ActionType == "FileRestored", "Restore",
+    ActionType in ("FileRecycled", "FileDeleted"), "Deletion",
+    ActionType
+)
+| project
+    Timestamp,
+    LifecycleActivity,
+    ActionType,
+    FileName,
+    Actor,
+    ActorUserKey,
+    ApplicationName,
+    ApplicationId,
+    ClientIP,
+    SiteUrl,
+    SourceRelativeUrl,
+    DestinationFileName,
+    DestinationRelativeUrl,
+    ListItemUniqueId,
+    ObjectUrl,
+    ClientUserAgent,
+    RawEventData
+| order by Timestamp asc
+//
+// OPTIONAL INVESTIGATION FILTERS
+// Uncomment one of the following sections as needed.
+//
+// Show document upload events
+// | where ActionType in ("FileUploaded", "FileSyncUploadedFull")
+//
+// Show document uploads and copies
+// | where ActionType in ("FileUploaded", "FileSyncUploadedFull", "FileCopied")
+//
+// Show document modifications
+// | where ActionType in ("FileModified", "FileModifiedExtended")
+//
+// Show document copies, moves and renames
+// | where ActionType in ("FileCopied", "FileMoved", "FileRenamed")
+//
+// Show document deletion events
+// | where ActionType in ("FileRecycled", "FileDeleted")
+//
+// Show activities performed by a specific user
+// | where Actor =~ "user@contoso.com"
+//
+// Show activities associated with a specific application
+// | where ApplicationId == "ApplicationId"
+//
+// Show activities before the first AI agent security alert
+// | where Timestamp < datetime("2027-01-01T17:50:34Z")
+//
+// Identify the earliest observed upload or copy of each document
+// | where ActionType in ("FileUploaded", "FileSyncUploadedFull", "FileCopied")
+// | summarize arg_min(Timestamp, *) by FileName
+// | project FileName, Timestamp, Actor, ActionType, ClientIP, ObjectUrl
+//
+// Identify the most recent modification of each document
+// | where ActionType in ("FileModified", "FileModifiedExtended")
+// | summarize arg_max(Timestamp, *) by FileName
+// | project FileName, Timestamp, Actor, ClientIP, ObjectUrl
+//
+// Summarize activity by document and user
+// | summarize
+//     FirstSeen = min(Timestamp),
+//     LastSeen = max(Timestamp),
+//     ActivityCount = count(),
+//     Activities = make_set(ActionType)
+//     by FileName, Actor
+// | order by FileName asc, FirstSeen asc
+//
+// Summarize document activity
+// | summarize
+//     FirstSeen = min(Timestamp),
+//     LastSeen = max(Timestamp),
+//     Actors = make_set(Actor),
+//     Activities = make_set(ActionType),
+//     ActivityCount = count()
+//     by FileName, ListItemUniqueId
+//
+// Summarize application activity
+// | summarize ActivityCount = count() by ApplicationName, ApplicationId
+// | order by ActivityCount desc
 ```
