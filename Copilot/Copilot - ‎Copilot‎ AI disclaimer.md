@@ -1,7 +1,43 @@
-# Copilot - Copilot AI disclaimer
+---
+title: "Copilot - Copilot AI disclaimer"
 
-![KQL](https://img.shields.io/badge/language-KQL-blue.svg)
-![Status: Stable](https://img.shields.io/badge/status-stable-brightgreen.svg)
+description: |
+  As the administrator of a Microsoft 365 organization, you can turn on Microsoft 365 Copilot AI disclaimer messages across supported applications. This helps your organization address regulatory requirements and build user trust by making it clear that AI-generated results may be inaccurate. When you turn on this feature, the disclaimer AI-generated content may be inaccurate is displayed in supported apps. An information icon provides a tooltip explaining the organization’s emphasis on accuracy, and admins can add a link to their internal AI policy or use the default Microsoft content.
+
+  The below query retrieves the events when this setting is changed.
+
+status: "Stable"
+
+queryType: "Audit"
+
+risk: |
+  Unreviewed changes to the AI disclaimer settings may reduce how clearly users are told that AI-generated content can be inaccurate, or point them to an unintended policy link. A change event does not by itself indicate unauthorized activity or non-compliance.
+
+author:
+  name: "Alex Verboon"
+  link: "https://github.com/alexverboon"
+
+references:
+  - "https://learn.microsoft.com/en-us/microsoft-365/copilot/microsoft-365-ai-disclaimers"
+
+mitre: []
+
+dataSources:
+  - table: "CloudAppEvents"
+    solution: "Microsoft Defender for Cloud Apps"
+
+version: "2.0"
+created: "2027-01-01"
+lastModified: "2027-01-01"
+---
+
+![Status: Stable](https://img.shields.io/badge/status-stable-22c55e.svg)
+![Type: Audit](https://img.shields.io/badge/type-audit-3b82f6.svg)
+![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
+
+---
+
+# Copilot - Copilot AI disclaimer
 
 ## Query Information
 
@@ -9,17 +45,36 @@
 
 As the administrator of a Microsoft 365 organization, you can turn on Microsoft 365 Copilot AI disclaimer messages across supported applications. This helps your organization address regulatory requirements and build user trust by making it clear that AI-generated results may be inaccurate. When you turn on this feature, the disclaimer AI-generated content may be inaccurate is displayed in supported apps. An information icon provides a tooltip explaining the organization’s emphasis on accuracy, and admins can add a link to their internal AI policy or use the default Microsoft content.
 
-The below query retrieves the events when this setting is changed. 
+The below query retrieves the events when this setting is changed.
 
-#### References
+### Risk
 
-- [Turn on AI disclaimers in Microsoft 365 Copilot](https://learn.microsoft.com/en-us/microsoft-365/copilot/microsoft-365-ai-disclaimers)
+Unreviewed changes to the AI disclaimer settings may reduce how clearly users are told that AI-generated content can be inaccurate, or point them to an unintended policy link. A change event does not by itself indicate unauthorized activity or non-compliance.
 
 ### Author
 
-- **Alex Verboon**
+- **Name:** Alex Verboon
+- **Link:** https://github.com/alexverboon
 
-## Defender XDR
+### References
+
+- [Turn on AI disclaimers in Microsoft 365 Copilot](https://learn.microsoft.com/en-us/microsoft-365/copilot/microsoft-365-ai-disclaimers)
+
+### MITRE ATT&CK Technique(s)
+
+No MITRE ATT&CK technique is mapped. This query audits an administrative setting.
+
+### Data Sources
+
+| Table | Solution |
+| --- | --- |
+| `CloudAppEvents` | Microsoft Defender for Cloud Apps |
+
+---
+
+## KQL Query
+
+### Defender XDR
 
 ```kql
 CloudAppEvents

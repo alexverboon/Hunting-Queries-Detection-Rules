@@ -1,13 +1,57 @@
-# Copilot - Agents - Sharing
+---
+title: "Copilot - Agents - Sharing"
 
-![KQL](https://img.shields.io/badge/language-KQL-blue.svg)
-![Status: Testing](https://img.shields.io/badge/status-testing-blue.svg)
+description: |
+  Retrieve Copilot - Agent - Sharing Settings changes.
+
+  Sharing allows defining who can share agents within your organization and how sharing works. Options include:
+
+  - Allow all users to share with anyone in the organization - All users can share their agents with others in your tenant.
+  - No users can share with anyone in the organization - Sharing is disabled at the org level, but users can still share directly with specific individuals.
+  - Allow specific groups of users to share with anyone in the organization - Restrict broad sharing permissions to designated groups.
+
+  Only agents built with Agent Builder are governed by sharing control.
+
+status: "InProgress"
+
+queryType: "Audit"
+
+risk: |
+  Unintended changes to agent sharing settings may allow broad sharing across the tenant or remove sharing rights that users need. A change event does not by itself indicate unauthorized activity.
+
+author:
+  name: "Alex Verboon"
+  link: "https://github.com/alexverboon"
+
+references:
+  - "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-settings?view=o365-worldwide"
+
+mitre: []
+
+dataSources:
+  - table: "CloudAppEvents"
+    solution: "Microsoft Defender for Cloud Apps"
+  - table: "IdentityInfo"
+    solution: "Microsoft Defender XDR / Microsoft Sentinel"
+
+version: "2.0"
+created: "2027-01-01"
+lastModified: "2027-01-01"
+---
+
+![Status: In Progress](https://img.shields.io/badge/status-in%20progress-eab308.svg)
+![Type: Audit](https://img.shields.io/badge/type-audit-3b82f6.svg)
+![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
+
+---
+
+# Copilot - Agents - Sharing
 
 ## Query Information
 
 ### Description
 
-Retrieve Copilot - Agent - Sharing Settings changes
+Retrieve Copilot - Agent - Sharing Settings changes.
 
 Sharing allows defining who can share agents within your organization and how sharing works. Options include:
 
@@ -17,14 +61,37 @@ Sharing allows defining who can share agents within your organization and how sh
 
 Only agents built with Agent Builder are governed by sharing control.
 
-#### References
+### Risk
+
+Unintended changes to agent sharing settings may allow broad sharing across the tenant or remove sharing rights that users need. A change event does not by itself indicate unauthorized activity.
+
+### Author
+
+- **Name:** Alex Verboon
+- **Link:** https://github.com/alexverboon
+
+### References
 
 - [Agent settings in Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-settings?view=o365-worldwide)
 
-### Author
-- **Alex Verboon**
+### MITRE ATT&CK Technique(s)
 
-## Defender XDR
+No MITRE ATT&CK technique is mapped. These queries audit an administrative setting.
+
+### Data Sources
+
+| Table | Solution |
+| --- | --- |
+| `CloudAppEvents` | Microsoft Defender for Cloud Apps |
+| `IdentityInfo` | Microsoft Defender XDR / Microsoft Sentinel |
+
+---
+
+## KQL Query
+
+### Defender XDR
+
+#### Sharing setting changes
 
 ```kql
 // sharing
@@ -53,7 +120,7 @@ CloudAppEvents
 | sort by TimeGenerated
 ```
 
-Query with enriched added and removed user entities
+#### Query with enriched added and removed user entities
 
 ```kql
 // sharing

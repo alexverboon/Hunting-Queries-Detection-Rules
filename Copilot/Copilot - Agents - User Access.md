@@ -1,7 +1,49 @@
-# Copilot - Agents - User Access
+---
+title: "Copilot - Agents - User Access"
 
-![KQL](https://img.shields.io/badge/language-KQL-blue.svg)
-![Status: Testing](https://img.shields.io/badge/status-testing-blue.svg)
+description: |
+  Retrieve Copilot - Agent - User Access setting changes
+
+  User access allows control of how members of your organization access and install agents. The setting has three options:
+
+  - All users - This option is the default. It means that all users in the organization can access agents, subject to the existing app policies and user assignments.
+  - No users - This option means that no users in the organization can access agents.
+  - Specific users/groups - This option lets you select specific users or groups in your organization to have access to agents. While some users in your organization might have permission to install and use agents from the Agent Registry list, only the users or groups you select in this setting can use agents.
+
+status: "InProgress"
+
+queryType: "Audit"
+
+risk: |
+  Unintended changes to agent user access may let more users access agents than approved, or remove access that users need. A change event does not by itself indicate unauthorized activity.
+
+author:
+  name: "Alex Verboon"
+  link: "https://github.com/alexverboon"
+
+references:
+  - "https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-settings?view=o365-worldwide"
+
+mitre: []
+
+dataSources:
+  - table: "CloudAppEvents"
+    solution: "Microsoft Defender for Cloud Apps"
+  - table: "IdentityInfo"
+    solution: "Microsoft Defender XDR / Microsoft Sentinel"
+
+version: "2.0"
+created: "2027-01-01"
+lastModified: "2027-01-01"
+---
+
+![Status: In Progress](https://img.shields.io/badge/status-in%20progress-eab308.svg)
+![Type: Audit](https://img.shields.io/badge/type-audit-3b82f6.svg)
+![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
+
+---
+
+# Copilot - Agents - User Access
 
 ## Query Information
 
@@ -15,15 +57,37 @@ User access allows control of how members of your organization access and instal
 - No users - This option means that no users in the organization can access agents.
 - Specific users/groups - This option lets you select specific users or groups in your organization to have access to agents. While some users in your organization might have permission to install and use agents from the Agent Registry list, only the users or groups you select in this setting can use agents.
 
-#### References
+### Risk
 
-- [Agent settings in Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-settings?view=o365-worldwide)
+Unintended changes to agent user access may let more users access agents than approved, or remove access that users need. A change event does not by itself indicate unauthorized activity.
 
 ### Author
 
-- **Alex Verboon**
+- **Name:** Alex Verboon
+- **Link:** https://github.com/alexverboon
 
-## Defender XDR
+### References
+
+- [Agent settings in Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/manage/agent-settings?view=o365-worldwide)
+
+### MITRE ATT&CK Technique(s)
+
+No MITRE ATT&CK technique is mapped. These queries audit an administrative setting.
+
+### Data Sources
+
+| Table | Solution |
+| --- | --- |
+| `CloudAppEvents` | Microsoft Defender for Cloud Apps |
+| `IdentityInfo` | Microsoft Defender XDR / Microsoft Sentinel |
+
+---
+
+## KQL Query
+
+### Defender XDR
+
+#### User access setting changes
 
 ```kql
 // User Access
@@ -52,7 +116,8 @@ CloudAppEvents
 | sort by TimeGenerated
 ```
 
-Query with enriched added and removed user entities
+#### Query with enriched added and removed user entities
+
 
 ```kql
 // User Access
