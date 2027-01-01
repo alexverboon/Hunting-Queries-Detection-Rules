@@ -4,7 +4,7 @@ title: "Defender for Cloud Apps - FileCopiedToNetworkShare"
 description: |
   File copied to Network Share events. Lists CloudAppEvents records with the FileCopiedToNetworkShare action type and returns the object ID, target file path, previous file name, and file type from the raw event data.
 
-status: "InProgress"
+status: "Stable"
 
 queryType: "Audit"
 
@@ -29,7 +29,7 @@ created: "2027-01-01"
 lastModified: "2027-01-01"
 ---
 
-![Status: In Progress](https://img.shields.io/badge/status-in%20progress-eab308.svg)
+![Status: Stable](https://img.shields.io/badge/status-stable-22c55e.svg)
 ![Type: Audit](https://img.shields.io/badge/type-audit-3b82f6.svg)
 ![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
 

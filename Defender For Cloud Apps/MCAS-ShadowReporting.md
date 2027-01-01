@@ -1,25 +1,83 @@
-# Microsoft Defender for Cloud Apps - Shadow IT Reporting
+---
+title: "Microsoft Defender for Cloud Apps - Shadow IT Reporting"
 
-![KQL](https://img.shields.io/badge/language-KQL-blue.svg)
-![Status: Stable](https://img.shields.io/badge/status-stable-brightgreen.svg)
+description: |
+  Use the below queries to retrieve Defender for Cloud Apps - shadow discovery information. The first query represents the information as shown in the portal. The second query shows the information per user.
+
+status: "Stable"
+
+queryType: "Audit"
+
+risk: |
+  Use of unsanctioned cloud applications may expose organizational data to services that have not been reviewed or approved. A listed application or transfer volume does not by itself indicate unsanctioned use or data loss.
+
+author:
+  name: "Alex Verboon"
+  link: "https://github.com/alexverboon"
+
+references: []
+
+mitre: []
+
+dataSources:
+  - table: "McasShadowItReporting"
+    solution: "Microsoft Defender for Cloud Apps"
+
+version: "2.0"
+created: "2027-01-01"
+lastModified: "2027-01-01"
+---
+
+![Status: Stable](https://img.shields.io/badge/status-stable-22c55e.svg)
+![Type: Audit](https://img.shields.io/badge/type-audit-3b82f6.svg)
+![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
+
+---
+
+# Microsoft Defender for Cloud Apps - Shadow IT Reporting
 
 ## Query Information
 
 ### Description
 
-Use the below queries to reretrieve Defender for Cloud Apps - shadow discovery information. The first query represents the information as shown in the portal. The second query shows the information per user.
+Use the below queries to retrieve Defender for Cloud Apps - shadow discovery information. The first query represents the information as shown in the portal. The second query shows the information per user.
 
 > Note that the data in the online portal is refreshed periodically, meaning that you might get different results when running the below queries.
 
-#### References
+### Risk
 
-#### Credits
+Use of unsanctioned cloud applications may expose organizational data to services that have not been reviewed or approved. A listed application or transfer volume does not by itself indicate unsanctioned use or data loss.
+
+### Author
+
+- **Name:** Alex Verboon
+- **Link:** https://github.com/alexverboon
+
+### Credits
 
 Kim Oppalfens - @TheWMIGuy
 
+### References
+
+No references are listed.
+
+### MITRE ATT&CK Technique(s)
+
+No MITRE ATT&CK technique is mapped. These queries report cloud application usage rather than adversary behavior.
+
+### Data Sources
+
+| Table | Solution |
+| --- | --- |
+| `McasShadowItReporting` | Microsoft Defender for Cloud Apps |
+
+---
+
+## KQL Query
+
 ### Microsoft Sentinel
 
-MCAS Shadown Reporting details by Application
+#### MCAS Shadow Reporting details by Application
 
 ```kql
 McasShadowItReporting
@@ -35,7 +93,7 @@ McasShadowItReporting
 | project AppName,AppScore, TotalDevices, TotalIPAddresses, Totalusers, TotalTraffic, UploadMB, DownloadMB, IPAddresses, Devices, Users
 ```
 
-MCAS Shadown Reporting details by User
+#### MCAS Shadow Reporting details by User
 
 ```kql
 McasShadowItReporting
