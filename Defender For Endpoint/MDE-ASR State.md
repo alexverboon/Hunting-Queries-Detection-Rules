@@ -1,19 +1,88 @@
+---
+title: "MDE Attack Surface Reduction Rule State"
+
+description: |
+  Retrieves the latest Attack Surface Reduction (ASR) configuration reported for onboarded Windows devices. The variants provide a per-device ASR configuration matrix, policy and rule descriptions, or a coverage summary of ASR rule states across reporting devices.
+
+status: "Draft"
+
+queryType: "ExposureManagement"
+
+risk: |
+  Devices without ASR data, or rules left in Off or Audit mode, may have reduced protection against commonly abused behaviors. A missing or non-blocked rule state does not by itself confirm exploitation or malicious activity.
+
+author:
+  name: "Alex Verboon"
+  link: "https://github.com/alexverboon"
+
+references:
+  - "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicetvminfogathering-table"
+  - "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table"
+  - "https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicetvminfogatheringkb-table"
+
+mitre: []
+
+dataSources:
+  - table: "DeviceTvmInfoGathering"
+    solution: "Microsoft Defender for Endpoint"
+  - table: "DeviceTvmInfoGatheringKB"
+    solution: "Microsoft Defender for Endpoint"
+  - table: "DeviceInfo"
+    solution: "Microsoft Defender for Endpoint"
+
+version: "2.0"
+created: "2027-01-01"
+lastModified: "2027-01-01"
+---
+
+![Status: Draft](https://img.shields.io/badge/status-draft-9ca3af.svg)
+![Type: Exposure Management](https://img.shields.io/badge/type-exposure%20management-8b5cf6.svg)
+![Language: KQL](https://img.shields.io/badge/language-KQL-blue.svg)
+
+---
+
 # MDE Attack Surface Reduction Rule State
 
 ## Query Information
 
 ### Description
 
-Use the below query to retrieve information about the state of the individual Attack Surface Reduction rules by using the [DeviceTvmInfoGathering](https://learn.microsoft.com/en-us/microsoft-365/security/defender/advanced-hunting-devicetvminfogathering-table?view=o365-worldwide) table from Microsoft Defender Threat and Vulnerability Management. 
+Use the below queries to retrieve information about the state of individual Attack Surface Reduction rules for onboarded Windows devices using Microsoft Defender Vulnerability Management information.
 
-#### References
+### Risk
 
+Devices without ASR data, or rules left in Off or Audit mode, may have reduced protection against commonly abused behaviors. A missing or non-blocked rule state does not by itself confirm exploitation or malicious activity.
 
-### Microsoft Defender XDR
+### Author
 
-ASR Rule state overview
+- **Name:** Alex Verboon
+- **Link:** https://github.com/alexverboon
 
-```Kusto
+### References
+
+- [DeviceTvmInfoGathering table](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicetvminfogathering-table)
+- [DeviceInfo table](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-deviceinfo-table)
+- [DeviceTvmInfoGatheringKB table](https://learn.microsoft.com/en-us/defender-xdr/advanced-hunting-devicetvminfogatheringkb-table)
+
+### MITRE ATT&CK Technique(s)
+
+No MITRE ATT&CK technique is mapped. This query measures device security configuration rather than observed adversary behavior.
+
+### Data Sources
+
+| Table | Solution |
+| --- | --- |
+| `DeviceTvmInfoGathering` | Microsoft Defender for Endpoint |
+| `DeviceTvmInfoGatheringKB` | Microsoft Defender for Endpoint |
+| `DeviceInfo` | Microsoft Defender for Endpoint |
+
+---
+
+## KQL Query
+
+### ASR Rule State Overview
+
+```kql
 // Latest onboarded Windows devices
 let WindowsDevices =
     DeviceInfo
@@ -44,9 +113,9 @@ WindowsDevices
 | order by DeviceName asc
 ```
 
-ASR Rule state overview - another approach showing the ASR policy names 
+### ASR Rule State Overview with ASR Policy Names
 
-```Kusto
+```kql
 // ASR rule knowledge base
 let ASRKnowledgeBase =
     DeviceTvmInfoGatheringKB
@@ -108,6 +177,8 @@ WindowsDevices
     MachineGroup, ASRDataAvailable, ASRLastSeen
 | order by DeviceName asc
 ```
+
+### ASR Configuration Coverage Summary
 
 ```kql
 // ASR rule knowledge base
